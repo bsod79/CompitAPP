@@ -1,0 +1,122 @@
+# compitapp:aggiornamento-automatico
+# (togli la riga qui sopra se modifichi questo file: CompitAPP non lo sovrascriverà più)
+blueprint:
+  name: CompitAPP — Compiti via mail
+  description: >-
+    Ogni giorno all'orario scelto chiede a CompitAPP i compiti e li invia con un servizio di
+    notifica: `notify.<nome>` dell'integrazione SMTP per la mail (con versione HTML), ma vanno
+    bene anche Telegram o l'app di Home Assistant.
+  domain: automation
+  source_url: https://github.com/bsod79/CompitAPP/blob/main/custom_components/compitapp/blueprints/compitapp_mail_compiti.yaml
+  input:
+    orario:
+      name: Orario di invio
+      default: "20:00:00"
+      selector:
+        time: {}
+    alunni:
+      name: Figli
+      description: Vuoto = tutti i figli in un unico messaggio.
+      default: []
+      selector:
+        device:
+          multiple: true
+          filter:
+            integration: compitapp
+    periodo:
+      name: Periodo
+      default: domani
+      selector:
+        select:
+          options:
+            - label: Domani
+              value: domani
+            - label: Prossimo giorno di scuola (venerdì sera → lunedì)
+              value: prossimo_giorno_di_scuola
+            - label: Prossimi 7 giorni
+              value: settimana
+            - label: Oggi
+              value: oggi
+    modalita:
+      name: Quando inviare
+      default: auto
+      selector:
+        select:
+          options:
+            - label: "Auto: se ci sono compiti o il giorno dopo c'è scuola"
+              value: auto
+            - label: Solo se ci sono compiti
+              value: solo_con_compiti
+            - label: Sempre
+              value: sempre
+    servizio_notifica:
+      name: Servizio di notifica
+      description: Es. notify.smtp, notify.telegram, notify.mobile_app_telefono
+      default: notify.smtp
+      selector:
+        text: {}
+    destinatari:
+      name: Destinatari (facoltativo)
+      description: Indirizzi mail separati da virgola; vuoto = quelli configurati nel servizio.
+      default: ""
+      selector:
+        text: {}
+    html:
+      name: Invia anche la versione HTML
+      description: Solo per la mail (SMTP). Disattiva per Telegram o l'app.
+      default: true
+      selector:
+        boolean: {}
+    includi_orario:
+      name: Includi l'orario delle lezioni
+      default: false
+      selector:
+        boolean: {}
+    escludi_fatti:
+      name: Escludi i compiti già fatti
+      default: false
+      selector:
+        boolean: {}
+
+mode: single
+
+variables:
+  modalita: !input modalita
+  servizio_notifica: !input servizio_notifica
+  destinatari_testo: !input destinatari
+  destinatari: "{{ destinatari_testo.split(',') | map('trim') | reject('eq', '') | list }}"
+  usa_html: !input html
+
+triggers:
+  - trigger: time
+    at: !input orario
+
+actions:
+  - action: compitapp.riepilogo
+    data:
+      alunno: !input alunni
+      periodo: !input periodo
+      includi_orario: !input includi_orario
+      escludi_fatti: !input escludi_fatti
+    response_variable: riepilogo
+  - condition: template
+    value_template: >-
+      {{ modalita == 'sempre' or riepilogo.numero > 0
+         or (modalita == 'auto' and riepilogo.giorno_di_scuola) }}
+  - variables:
+      dati_extra: "{{ {'html': riepilogo.html} if usa_html else {} }}"
+  - choose:
+      - conditions: "{{ destinatari | count > 0 }}"
+        sequence:
+          - action: "{{ servizio_notifica }}"
+            data:
+              title: "{{ riepilogo.titolo }}"
+              message: "{{ riepilogo.testo }}"
+              target: "{{ destinatari }}"
+              data: "{{ dati_extra }}"
+    default:
+      - action: "{{ servizio_notifica }}"
+        data:
+          title: "{{ riepilogo.titolo }}"
+          message: "{{ riepilogo.testo }}"
+          data: "{{ dati_extra }}"

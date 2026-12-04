@@ -1,0 +1,84 @@
+# compitapp:aggiornamento-automatico
+# (togli la riga qui sopra se modifichi questo file: CompitAPP non lo sovrascriverà più)
+blueprint:
+  name: CompitAPP — Notifica novità dal registro
+  description: >-
+    Invia una notifica quando nel registro compare qualcosa di nuovo (compiti, voti, assenze,
+    note, comunicazioni, promemoria). Funziona con qualsiasi servizio di notifica: Telegram,
+    app di Home Assistant, mail…
+  domain: automation
+  source_url: https://github.com/bsod79/CompitAPP/blob/main/custom_components/compitapp/blueprints/compitapp_notifica_novita.yaml
+  input:
+    eventi:
+      name: Novità da notificare
+      default:
+        - compitapp_nuovo_compito
+        - compitapp_nuovo_voto
+        - compitapp_nuova_comunicazione
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Compiti
+              value: compitapp_nuovo_compito
+            - label: Voti
+              value: compitapp_nuovo_voto
+            - label: Assenze e ritardi
+              value: compitapp_nuova_assenza
+            - label: Note
+              value: compitapp_nuova_nota
+            - label: Comunicazioni della scuola
+              value: compitapp_nuova_comunicazione
+            - label: Promemoria dei docenti
+              value: compitapp_nuovo_promemoria
+    alunni:
+      name: Figli
+      description: Vuoto = tutti.
+      default: []
+      selector:
+        device:
+          multiple: true
+          filter:
+            integration: compitapp
+    soglia_voti:
+      name: Notifica i voti solo sotto questa soglia
+      description: 0 = tutti i voti.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 10
+          step: 0.25
+          mode: box
+    servizio_notifica:
+      name: Servizio di notifica
+      description: Es. notify.telegram, notify.mobile_app_telefono, notify.smtp
+      default: notify.notify
+      selector:
+        text: {}
+
+mode: queued
+max: 20
+
+variables:
+  alunni: !input alunni
+  soglia_voti: !input soglia_voti
+  servizio_notifica: !input servizio_notifica
+
+triggers:
+  - trigger: event
+    event_type: !input eventi
+
+conditions:
+  - condition: template
+    value_template: "{{ alunni | count == 0 or trigger.event.data.device_id in alunni }}"
+  - condition: template
+    value_template: >-
+      {{ trigger.event.event_type != 'compitapp_nuovo_voto' or soglia_voti | float(0) == 0
+         or (trigger.event.data.numero is number and trigger.event.data.numero < soglia_voti | float(0)) }}
+
+actions:
+  - action: "{{ servizio_notifica }}"
+    data:
+      title: "{{ trigger.event.data.titolo }}"
+      message: "{{ trigger.event.data.messaggio }}"

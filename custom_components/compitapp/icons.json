@@ -1,0 +1,25 @@
+{
+  "entity": {
+    "sensor": {
+      "compiti_oggi": { "default": "mdi:book-open-variant" },
+      "compiti_domani": { "default": "mdi:book-clock" },
+      "compiti_prossimi": { "default": "mdi:calendar-clock" },
+      "media_voti": { "default": "mdi:chart-line" },
+      "ultimo_voto": { "default": "mdi:star" },
+      "assenze": { "default": "mdi:account-off" },
+      "comunicazioni": { "default": "mdi:bulletin-board" },
+      "note": { "default": "mdi:alert-octagon" },
+      "registro": { "default": "mdi:bookshelf" }
+    },
+    "calendar": {
+      "compiti": { "default": "mdi:calendar-check" }
+    },
+    "todo": {
+      "compiti": { "default": "mdi:clipboard-check" }
+    }
+  },
+  "services": {
+    "riepilogo": { "service": "mdi:email-newsletter" },
+    "aggiorna": { "service": "mdi:refresh" }
+  }
+}

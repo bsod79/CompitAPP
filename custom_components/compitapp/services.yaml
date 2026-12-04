@@ -1,0 +1,42 @@
+riepilogo:
+  fields:
+    alunno:
+      selector:
+        device:
+          multiple: true
+          filter:
+            integration: compitapp
+    periodo:
+      default: domani
+      selector:
+        select:
+          translation_key: periodo
+          options:
+            - oggi
+            - domani
+            - prossimo_giorno_di_scuola
+            - settimana
+            - prossimi_giorni
+    giorni:
+      selector:
+        number:
+          min: 1
+          max: 30
+          mode: box
+    includi_orario:
+      default: false
+      selector:
+        boolean:
+    escludi_fatti:
+      default: false
+      selector:
+        boolean:
+
+aggiorna:
+  fields:
+    alunno:
+      selector:
+        device:
+          multiple: true
+          filter:
+            integration: compitapp

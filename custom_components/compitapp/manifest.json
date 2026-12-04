@@ -1,0 +1,14 @@
+{
+  "domain": "compitapp",
+  "name": "CompitAPP",
+  "after_dependencies": ["frontend", "http"],
+  "codeowners": ["@bsod79"],
+  "config_flow": true,
+  "documentation": "https://github.com/bsod79/CompitAPP",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/bsod79/CompitAPP/issues",
+  "loggers": ["custom_components.compitapp"],
+  "requirements": [],
+  "version": "2.0.0"
+}

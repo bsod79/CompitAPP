@@ -1,0 +1,117 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Registro elettronico",
+        "description": "Scegli il registro usato dalla scuola. Puoi aggiungere altri account (anche di registri diversi) in seguito.",
+        "data": { "provider": "Registro" }
+      },
+      "credenziali": {
+        "title": "Accesso a {registro}",
+        "description": "Usa le credenziali del genitore: i figli collegati all'account vengono trovati automaticamente.",
+        "data": {
+          "codice_scuola": "Codice scuola",
+          "username": "Nome utente",
+          "password": "Password"
+        },
+        "data_description": {
+          "codice_scuola": "Il codice che usi nell'app Argo DidUP Famiglia (es. SG12345)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nuova password",
+        "description": "Il registro ha rifiutato le credenziali di {account}. Inserisci la password attuale.",
+        "data": { "password": "Password" }
+      }
+    },
+    "error": {
+      "invalid_auth": "Credenziali non valide.",
+      "cannot_connect": "Registro non raggiungibile, riprova tra poco.",
+      "nessun_alunno": "Nessun alunno collegato a questo account.",
+      "unknown": "Errore inatteso, controlla i log."
+    },
+    "abort": {
+      "already_configured": "Questo account è già configurato.",
+      "reauth_successful": "Credenziali aggiornate."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni CompitAPP",
+        "data": {
+          "intervallo_minuti": "Intervallo di aggiornamento",
+          "soglia_voto": "Soglia di sufficienza",
+          "giorni_prossimi": "Giorni per «compiti prossimi»",
+          "alunni_attivi": "Alunni da seguire"
+        },
+        "data_description": {
+          "intervallo_minuti": "Ogni quanto leggere il registro. Non scendere troppo: con Argo un accesso può disconnettere l'app sul telefono.",
+          "soglia_voto": "I voti sotto questa soglia sono evidenziati in rosso.",
+          "giorni_prossimi": "Quanti giorni, a partire da dopodomani, include il sensore dei compiti prossimi."
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "argo": "Argo DidUP Famiglia",
+        "classeviva": "ClasseViva (Spaggiari)"
+      }
+    },
+    "periodo": {
+      "options": {
+        "oggi": "Oggi",
+        "domani": "Domani",
+        "prossimo_giorno_di_scuola": "Prossimo giorno di scuola",
+        "settimana": "Prossimi 7 giorni",
+        "prossimi_giorni": "Prossimi N giorni"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "compiti_oggi": { "name": "Compiti oggi" },
+      "compiti_domani": { "name": "Compiti domani" },
+      "compiti_prossimi": { "name": "Compiti prossimi giorni" },
+      "media_voti": { "name": "Media voti" },
+      "ultimo_voto": { "name": "Ultimo voto" },
+      "assenze": { "name": "Assenze" },
+      "comunicazioni": { "name": "Comunicazioni nuove" },
+      "note": { "name": "Note" },
+      "registro": { "name": "Registro" }
+    },
+    "calendar": {
+      "compiti": { "name": "Compiti" }
+    },
+    "todo": {
+      "compiti": { "name": "Compiti" }
+    }
+  },
+  "services": {
+    "riepilogo": {
+      "name": "Riepilogo compiti",
+      "description": "Restituisce i compiti di uno o più figli in un periodo, con testo e HTML pronti per mail e notifiche.",
+      "fields": {
+        "alunno": { "name": "Alunno", "description": "Uno o più figli. Vuoto = tutti." },
+        "periodo": { "name": "Periodo", "description": "Quali giorni includere." },
+        "giorni": { "name": "Giorni", "description": "Per «Prossimi N giorni»: quanti giorni a partire da domani." },
+        "includi_orario": { "name": "Includi orario", "description": "Aggiunge l'orario delle lezioni (solo per un giorno singolo)." },
+        "escludi_fatti": { "name": "Escludi compiti fatti", "description": "Non include i compiti già spuntati come fatti." }
+      }
+    },
+    "aggiorna": {
+      "name": "Aggiorna",
+      "description": "Legge subito il registro.",
+      "fields": {
+        "alunno": { "name": "Alunno", "description": "Uno o più figli. Vuoto = tutti gli account." }
+      }
+    }
+  },
+  "exceptions": {
+    "alunno_sconosciuto": { "message": "Dispositivo {alunno} non trovato." },
+    "nessun_alunno": { "message": "Nessun alunno CompitAPP disponibile." },
+    "compito_non_trovato": { "message": "Compito non trovato." }
+  }
+}

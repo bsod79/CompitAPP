@@ -1,0 +1,117 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Electronic school register",
+        "description": "Choose the register used by the school. You can add more accounts (even of different registers) later.",
+        "data": { "provider": "Register" }
+      },
+      "credenziali": {
+        "title": "Sign in to {registro}",
+        "description": "Use the parent's credentials: children linked to the account are found automatically.",
+        "data": {
+          "codice_scuola": "School code",
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "codice_scuola": "The code you use in the Argo DidUP Famiglia app (e.g. SG12345)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New password",
+        "description": "The register rejected the credentials of {account}. Enter the current password.",
+        "data": { "password": "Password" }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid credentials.",
+      "cannot_connect": "Register unreachable, try again shortly.",
+      "nessun_alunno": "No student linked to this account.",
+      "unknown": "Unexpected error, check the logs."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Credentials updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "CompitAPP options",
+        "data": {
+          "intervallo_minuti": "Update interval",
+          "soglia_voto": "Pass mark",
+          "giorni_prossimi": "Days for \"upcoming homework\"",
+          "alunni_attivi": "Students to follow"
+        },
+        "data_description": {
+          "intervallo_minuti": "How often to read the register. Don't go too low: with Argo a login can sign out the phone app.",
+          "soglia_voto": "Grades below this mark are highlighted in red.",
+          "giorni_prossimi": "How many days, starting the day after tomorrow, the upcoming homework sensor includes."
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "argo": "Argo DidUP Famiglia",
+        "classeviva": "ClasseViva (Spaggiari)"
+      }
+    },
+    "periodo": {
+      "options": {
+        "oggi": "Today",
+        "domani": "Tomorrow",
+        "prossimo_giorno_di_scuola": "Next school day",
+        "settimana": "Next 7 days",
+        "prossimi_giorni": "Next N days"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "compiti_oggi": { "name": "Homework today" },
+      "compiti_domani": { "name": "Homework tomorrow" },
+      "compiti_prossimi": { "name": "Upcoming homework" },
+      "media_voti": { "name": "Grade average" },
+      "ultimo_voto": { "name": "Last grade" },
+      "assenze": { "name": "Absences" },
+      "comunicazioni": { "name": "New notices" },
+      "note": { "name": "Notes" },
+      "registro": { "name": "Register" }
+    },
+    "calendar": {
+      "compiti": { "name": "Homework" }
+    },
+    "todo": {
+      "compiti": { "name": "Homework" }
+    }
+  },
+  "services": {
+    "riepilogo": {
+      "name": "Homework summary",
+      "description": "Returns the homework of one or more children for a period, with text and HTML ready for e-mail and notifications.",
+      "fields": {
+        "alunno": { "name": "Student", "description": "One or more children. Empty = all." },
+        "periodo": { "name": "Period", "description": "Which days to include." },
+        "giorni": { "name": "Days", "description": "For \"Next N days\": how many days starting tomorrow." },
+        "includi_orario": { "name": "Include timetable", "description": "Adds the lesson timetable (single day only)." },
+        "escludi_fatti": { "name": "Exclude done homework", "description": "Leaves out homework already marked as done." }
+      }
+    },
+    "aggiorna": {
+      "name": "Refresh",
+      "description": "Reads the register now.",
+      "fields": {
+        "alunno": { "name": "Student", "description": "One or more children. Empty = all accounts." }
+      }
+    }
+  },
+  "exceptions": {
+    "alunno_sconosciuto": { "message": "Device {alunno} not found." },
+    "nessun_alunno": { "message": "No CompitAPP student available." },
+    "compito_non_trovato": { "message": "Homework not found." }
+  }
+}
